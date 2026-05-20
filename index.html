@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Universal FBO GDL — Perfil de Cliente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  :root {
+    --navy: #0a1628;
+    --navy2: #0f2040;
+    --red: #c0201a;
+    --red2: #a01815;
+    --gold: #c9a84c;
+    --gold2: #e8c96a;
+    --white: #ffffff;
+    --gray1: #f5f4f2;
+    --gray2: #e8e6e2;
+    --gray3: #b0aca4;
+    --gray4: #6e6a64;
+    --text: #1a1714;
+    --border: rgba(0,0,0,0.1);
+    --shadow: 0 2px 16px rgba(10,22,40,0.10);
+    --shadow-lg: 0 8px 40px rgba(10,22,40,0.18);
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--gray1);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* TOPBAR */
+  .topbar {
+    background: var(--navy);
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 62px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+  }
+  .topbar-left { display: flex; align-items: center; gap: 16px; }
+  .topbar-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--gold);
+    letter-spacing: 0.04em;
+  }
+  .topbar-divider { width: 1px; height: 24px; background: rgba(255,255,255,0.15); }
+  .topbar-sub { font-size: 12px; color: rgba(255,255,255,0.5); letter-spacing: 0.06em; text-transform: uppercase; }
+  .topbar-right { display: flex; align-items: center; gap: 14px; }
+  .topbar-time { font-size: 13px; color: rgba(255,255,255,0.4); font-variant-numeric: tabular-nums; }
+  .vip-pill {
+    background: rgba(201,168,76,0.15);
+    border: 1px solid rgba(201,168,76,0.4);
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .btn-view-all {
+    background: var(--red);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.15s;
+  }
+  .btn-view-all:hover { background: var(--red2); }
+
+  /* MAIN LAYOUT */
+  .main { max-width: 780px; margin: 0 auto; padding: 24px 16px 40px; }
+
+  /* TABS */
+  .tabs-bar {
+    background: var(--red);
+    border-radius: var(--radius) var(--radius) 0 0;
+    display: flex;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .tab {
+    flex: 1;
+    padding: 12px 6px 10px;
+    font-size: 11px;
+    text-align: center;
+    cursor: pointer;
+    color: rgba(255,255,255,0.6);
+    border: none;
+    background: none;
+    border-bottom: 3px solid transparent;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+  }
+  .tab i { display: block; font-size: 18px; margin-bottom: 3px; }
+  .tab.active {
+    color: #fff;
+    border-bottom-color: #fff;
+    font-weight: 600;
+    background: rgba(255,255,255,0.15);
+  }
+  .tab:hover:not(.active) { color: rgba(255,255,255,0.9); background: rgba(255,255,255,0.07); }
+
+  /* CARD */
+  .card {
+    background: #fff;
+    border-radius: 0 0 var(--radius) var(--radius);
+    box-shadow: var(--shadow);
+    padding: 22px 24px;
+  }
+
+  /* PANELS */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* SECTION HEAD */
+  .sh {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--navy);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 14px 0 6px;
+    border-bottom: 1.5px solid var(--red);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .sh:first-child { padding-top: 0; }
+  .sh i { font-size: 16px; color: var(--red); }
+
+  /* FIELDS */
+  .fr { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .fr3 { grid-template-columns: 1fr 1fr 1fr; }
+  .fr1 { grid-template-columns: 1fr; }
+  .f { display: flex; flex-direction: column; gap: 4px; }
+  .f label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--gray4);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .f input, .f select, .f textarea {
+    font-size: 13px;
+    padding: 8px 11px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--gray2);
+    background: var(--gray1);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    width: 100%;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+  }
+  .f input:focus, .f select:focus, .f textarea:focus {
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px rgba(192,32,26,0.08);
+    background: #fff;
+  }
+  .f textarea { resize: none; height: 66px; }
+
+  /* TAGS */
+  .tag-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
+  .tag {
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--gray2);
+    background: var(--gray1);
+    color: var(--gray4);
+    cursor: pointer;
+    transition: all 0.12s;
+    user-select: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .tag.selected { background: var(--red); color: #fff; border-color: var(--red); font-weight: 500; }
+
+  /* PREF TOGGLES */
+  .pg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+  .pt {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 11px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--gray2);
+    background: var(--gray1);
+    cursor: pointer; font-size: 12px; color: var(--gray4);
+    user-select: none; font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .pt i { font-size: 15px; color: var(--gray3); transition: color 0.15s; }
+  .pt.on { border-color: var(--red); background: rgba(192,32,26,0.06); color: var(--red); }
+  .pt.on i { color: var(--red); }
+
+  /* STARS */
+  .star { font-size: 24px; cursor: pointer; color: var(--gray2); transition: color 0.1s; line-height: 1; }
+  .star.lit { color: var(--gold); }
+
+  /* CREW CARDS */
+  .cc {
+    background: var(--gray1);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--gray2);
+    padding: 10px 14px;
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 8px;
+  }
+  .av {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--navy);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; color: var(--gold); flex-shrink: 0;
+    font-family: 'Cormorant Garamond', serif;
+  }
+  .cn { font-size: 13px; font-weight: 500; color: var(--text); }
+  .cr { font-size: 11px; color: var(--gray4); margin-top: 1px; }
+  .badge {
+    font-size: 11px; padding: 3px 9px; border-radius: 999px;
+    background: rgba(10,22,40,0.08); color: var(--navy);
+    white-space: nowrap; font-weight: 500;
+  }
+
+  /* VISIT ITEMS */
+  .vi { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--gray2); }
+  .vdot { width: 9px; height: 9px; border-radius: 50%; background: var(--red); flex-shrink: 0; }
+  .vdet { font-size: 13px; color: var(--text); }
+  .vdate { font-size: 11px; color: var(--gray4); margin-top: 2px; }
+
+  /* SUMMARY CARDS */
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 4px; }
+  .stat-card {
+    background: var(--gray1);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--gray2);
+    padding: 14px 10px;
+    text-align: center;
+  }
+  .stat-num { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 600; color: var(--navy); }
+  .stat-num.gold { color: var(--gold); }
+  .stat-label { font-size: 11px; color: var(--gray4); margin-top: 3px; }
+
+  /* ADD BUTTON */
+  .addbtn {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--gray4);
+    border: 1.5px dashed var(--gray2);
+    border-radius: var(--radius-sm);
+    padding: 8px 14px; cursor: pointer;
+    background: none; width: 100%; justify-content: center;
+    margin-top: 4px; font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .addbtn:hover { border-color: var(--red); color: var(--red); }
+
+  /* SAVE BAR */
+  .save-bar {
+    margin-top: 18px;
+    background: var(--navy);
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    display: flex; justify-content: space-between; align-items: center;
+    box-shadow: var(--shadow);
+  }
+  .save-status { font-size: 12px; color: rgba(255,255,255,0.5); display: flex; align-items: center; gap: 7px; }
+  .sdot { width: 8px; height: 8px; border-radius: 50%; background: #4caf72; flex-shrink: 0; }
+  .save-actions { display: flex; gap: 10px; }
+  .btn-clear {
+    background: none; border: 1px solid rgba(255,255,255,0.2);
+    border-radius: var(--radius-sm); padding: 8px 16px;
+    font-size: 13px; color: rgba(255,255,255,0.6);
+    cursor: pointer; font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .btn-clear:hover { border-color: rgba(255,255,255,0.5); color: #fff; }
+  .btn-save {
+    background: var(--red); color: #fff; border: none;
+    border-radius: var(--radius-sm); padding: 8px 20px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    display: flex; align-items: center; gap: 7px;
+    transition: background 0.15s;
+  }
+  .btn-save:hover { background: var(--red2); }
+  .btn-save:disabled { background: var(--gray3); cursor: not-allowed; }
+
+  /* MODAL — Ver todos los clientes */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(10,22,40,0.7); z-index: 200;
+    align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: var(--radius);
+    width: 100%; max-width: 720px; max-height: 85vh;
+    display: flex; flex-direction: column;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+  .modal-head {
+    background: var(--navy); padding: 16px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-title { font-family: 'Cormorant Garamond', serif; font-size: 18px; color: var(--gold); font-weight: 600; }
+  .modal-close {
+    background: none; border: none; color: rgba(255,255,255,0.5);
+    font-size: 22px; cursor: pointer; line-height: 1; padding: 0 4px;
+  }
+  .modal-close:hover { color: #fff; }
+  .modal-search {
+    padding: 12px 16px; border-bottom: 1px solid var(--gray2);
+    display: flex; gap: 10px;
+  }
+  .modal-search input {
+    flex: 1; font-size: 13px; padding: 7px 11px;
+    border-radius: var(--radius-sm); border: 1px solid var(--gray2);
+    background: var(--gray1); font-family: 'DM Sans', sans-serif;
+    outline: none;
+  }
+  .modal-search input:focus { border-color: var(--red); }
+  .modal-body { overflow-y: auto; flex: 1; padding: 8px 0; }
+  .client-row {
+    display: flex; align-items: center; gap: 14px;
+    padding: 10px 20px; cursor: pointer; transition: background 0.12s;
+    border-bottom: 1px solid var(--gray2);
+  }
+  .client-row:hover { background: var(--gray1); }
+  .client-av {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--navy); display: flex; align-items: center;
+    justify-content: center; font-family: 'Cormorant Garamond', serif;
+    font-size: 14px; font-weight: 600; color: var(--gold); flex-shrink: 0;
+  }
+  .client-info { flex: 1; }
+  .client-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .client-sub { font-size: 11px; color: var(--gray4); margin-top: 1px; }
+  .client-badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(192,32,26,0.1); color: var(--red); font-weight: 500; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--navy); color: #fff; padding: 10px 22px;
+    border-radius: 999px; font-size: 13px; font-weight: 500;
+    box-shadow: var(--shadow-lg); z-index: 300;
+    transition: transform 0.3s ease;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast i { color: var(--gold); font-size: 16px; }
+
+  /* LOADING */
+  .loading-bar {
+    position: fixed; top: 0; left: 0; height: 3px;
+    background: var(--red); width: 0; z-index: 400;
+    transition: width 0.3s ease;
+  }
+</style>
+</head>
+<body>
+
+<div class="loading-bar" id="loadingBar"></div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-logo">Universal FBO</div>
+    <div class="topbar-divider"></div>
+    <div class="topbar-sub">Guadalajara · GDL</div>
+  </div>
+  <div class="topbar-right">
+    <span class="vip-pill">✦ Perfil de Cliente</span>
+    <div class="topbar-time" id="clock">—</div>
+    <button class="btn-view-all" onclick="openModal()">
+      <i class="ti ti-users"></i> Ver clientes
+    </button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TABS -->
+  <div class="tabs-bar">
+    <button class="tab active" onclick="showTab('datos',this)"><i class="ti ti-user"></i>Datos</button>
+    <button class="tab" onclick="showTab('servicio',this)"><i class="ti ti-settings"></i>Servicio</button>
+    <button class="tab" onclick="showTab('personal',this)"><i class="ti ti-heart"></i>Preferencias</button>
+    <button class="tab" onclick="showTab('tripulacion',this)"><i class="ti ti-users"></i>Tripulación</button>
+    <button class="tab" onclick="showTab('historial',this)"><i class="ti ti-history"></i>Historial</button>
+    <button class="tab" onclick="showTab('facturacion',this)"><i class="ti ti-credit-card"></i>Facturación</button>
+  </div>
+
+  <div class="card">
+
+    <!-- DATOS -->
+    <div class="panel active" id="tab-datos">
+      <div class="sh"><i class="ti ti-user-circle"></i>Información del cliente</div>
+      <div class="fr">
+        <div class="f"><label>Nombre</label><input type="text" id="nombre" placeholder="Nombre(s)"></div>
+        <div class="f"><label>Apellidos</label><input type="text" id="apellidos" placeholder="Apellidos"></div>
+      </div>
+      <div class="fr fr3">
+        <div class="f"><label>Empresa / Organización</label><input type="text" id="empresa" placeholder="Empresa"></div>
+        <div class="f"><label>Cargo</label><input type="text" id="cargo" placeholder="Director, CEO…"></div>
+        <div class="f"><label>Nacionalidad</label><input type="text" id="nacionalidad" placeholder="Mexicano, Americano…"></div>
+      </div>
+      <div class="fr">
+        <div class="f"><label>Teléfono directo</label><input type="text" id="telefono" placeholder="+52 33 0000 0000"></div>
+        <div class="f"><label>Correo electrónico</label><input type="text" id="correo" placeholder="correo@empresa.com"></div>
+      </div>
+      <div class="fr">
+        <div class="f"><label>Asistente / Contacto alterno</label><input type="text" id="asistente" placeholder="Nombre del asistente"></div>
+        <div class="f"><label>Tel. contacto alterno</label><input type="text" id="tel_alterno" placeholder="+52 33 0000 0000"></div>
+      </div>
+      <div class="sh"><i class="ti ti-id-badge"></i>Estatus</div>
+      <div class="fr fr1">
+        <div class="f"><label>Estatus cliente</label>
+          <select id="estatus"><option>VIP</option><option>Regular</option><option>Corporativo</option></select>
+        </div>
+      </div>
+      <div class="fr fr1">
+        <div class="f"><label>Notas internas (solo personal)</label><textarea id="notas_internas" placeholder="Observaciones importantes sobre el cliente…"></textarea></div>
+      </div>
+    </div>
+
+    <!-- SERVICIO -->
+    <div class="panel" id="tab-servicio">
+      <div class="sh"><i class="ti ti-plane"></i>Aeronave habitual</div>
+      <div class="fr fr3">
+        <div class="f"><label>Matrícula</label><input type="text" id="matricula" placeholder="XA-XXXX"></div>
+        <div class="f"><label>Tipo / Modelo</label><input type="text" id="aeronave" placeholder="Citation CJ4, G650…"></div>
+        <div class="f"><label>Operador</label><input type="text" id="operador" placeholder="Propietario, arrendado…"></div>
+      </div>
+      <div class="sh"><i class="ti ti-droplet"></i>Combustible</div>
+      <div class="fr">
+        <div class="f"><label>Tipo preferido</label>
+          <select id="combustible"><option>Jet A</option><option>Jet A-1</option><option>Avgas 100LL</option><option>SAF</option></select>
+        </div>
+        <div class="f"><label>Proveedor preferido</label>
+          <select id="proveedor_comb"><option>Universal</option><option>Shell</option><option>Interjet Fuel</option><option>Sin preferencia</option></select>
+        </div>
+      </div>
+      <div class="sh"><i class="ti ti-tools-kitchen-2"></i>Catering</div>
+      <div class="fr fr1">
+        <div class="f"><label>Preferencias de catering</label>
+          <div class="tag-row" id="catering-tags">
+            <span class="tag" onclick="toggleTag(this)">Café americano</span>
+            <span class="tag" onclick="toggleTag(this)">Café espresso</span>
+            <span class="tag" onclick="toggleTag(this)">Cappuccino</span>
+            <span class="tag" onclick="toggleTag(this)">Café Latte</span>
+            <span class="tag" onclick="toggleTag(this)">Té caliente</span>
+            <span class="tag" onclick="toggleTag(this)">Té frío</span>
+            <span class="tag" onclick="toggleTag(this)">Agua mineral</span>
+            <span class="tag" onclick="toggleTag(this)">Jugo natural</span>
+            <span class="tag" onclick="toggleTag(this)">Fruta fresca</span>
+            <span class="tag" onclick="toggleTag(this)">Snacks salados</span>
+            <span class="tag" onclick="toggleTag(this)">Almuerzo ejecutivo</span>
+            <span class="tag" onclick="toggleTag(this)">Sin lácteos</span>
+            <span class="tag" onclick="toggleTag(this)">Sin gluten</span>
+            <span class="tag" onclick="toggleTag(this)">Vegano</span>
+          </div>
+        </div>
+      </div>
+      <div class="fr fr1" style="margin-top:12px">
+        <div class="f"><label>Notas de catering</label><textarea id="notas_catering" placeholder="Alergias, preferencias específicas, peticiones especiales…"></textarea></div>
+      </div>
+      <div class="sh"><i class="ti ti-car"></i>Transporte terrestre</div>
+      <div class="fr">
+        <div class="f"><label>Tipo de vehículo preferido</label>
+          <select id="vehiculo"><option>Suburban / SUV</option><option>Sedán ejecutivo</option><option>Van de pasajeros</option><option>Sin preferencia</option></select>
+        </div>
+        <div class="f"><label>Proveedor habitual</label><input type="text" id="proveedor_transp" placeholder="Nombre o empresa"></div>
+      </div>
+    </div>
+
+    <!-- PREFERENCIAS -->
+    <div class="panel" id="tab-personal">
+      <div class="sh"><i class="ti ti-language"></i>Comunicación</div>
+      <div class="fr fr3">
+        <div class="f"><label>Idioma preferido</label>
+          <select id="idioma"><option>Español</option><option>Inglés</option><option>Ambos</option><option>Otro</option></select>
+        </div>
+        <div class="f"><label>Forma de tratamiento</label>
+          <select id="tratamiento"><option>Sr. / Sra.</option><option>Ing.</option><option>Dr. / Dra.</option><option>Lic.</option><option>Primer nombre</option></select>
+        </div>
+        <div class="f"><label>Canal de contacto</label>
+          <select id="canal"><option>WhatsApp</option><option>Llamada</option><option>Correo</option><option>Asistente</option></select>
+        </div>
+      </div>
+      <div class="sh"><i class="ti ti-mood-smile"></i>Experiencia en FBO</div>
+      <div class="fr fr1" style="margin-bottom:8px">
+        <div class="f"><label>Servicios adicionales que aprecia</label>
+          <div class="pg" id="servicios-grid">
+            <div class="pt" onclick="togglePref(this)"><i class="ti ti-printer"></i>Impresión de documentos</div>
+            <div class="pt" onclick="togglePref(this)"><i class="ti ti-sofa"></i>Sala VIP reservada</div>
+            <div class="pt" onclick="togglePref(this)"><i class="ti ti-device-tv"></i>Sala de conferencias</div>
+            <div class="pt" onclick="togglePref(this)"><i class="ti ti-shirt"></i>Servicio de lavandería</div>
+            <div class="pt" onclick="togglePref(this)"><i class="ti ti-shield-check"></i>Escolta de seguridad</div>
+            <div class="pt" onclick="togglePref(this)"><i class="ti ti-clock"></i>Despacho exprés</div>
+            <div class="pt" onclick="togglePref(this)"><i class="ti ti-dog"></i>Admite mascotas</div>
+          </div>
+        </div>
+      </div>
+      <div class="sh"><i class="ti ti-alert-triangle"></i>Necesidades especiales</div>
+      <div class="fr fr1">
+        <div class="f"><label>Accesibilidad o requerimientos médicos</label><textarea id="necesidades" placeholder="Silla de ruedas, asistencia médica, alergias severas…"></textarea></div>
+      </div>
+      <div class="sh"><i class="ti ti-star"></i>Valoración de experiencia previa</div>
+      <div style="display:flex;align-items:center;gap:14px;padding:4px 0">
+        <div id="stars" style="display:flex;gap:4px">
+          <span class="star" onclick="setRating(1)">★</span>
+          <span class="star" onclick="setRating(2)">★</span>
+          <span class="star" onclick="setRating(3)">★</span>
+          <span class="star" onclick="setRating(4)">★</span>
+          <span class="star" onclick="setRating(5)">★</span>
+        </div>
+        <span style="font-size:12px;color:var(--gray4)" id="rating-label">Sin calificación</span>
+      </div>
+    </div>
+
+    <!-- TRIPULACIÓN -->
+    <div class="panel" id="tab-tripulacion">
+      <div class="sh"><i class="ti ti-badge"></i>Tripulación habitual</div>
+      <div id="crew-list"></div>
+      <button class="addbtn" onclick="addCrew()"><i class="ti ti-plus" style="font-size:14px"></i>Agregar miembro de tripulación</button>
+      <div class="sh" style="margin-top:18px"><i class="ti ti-users"></i>Pasajeros frecuentes</div>
+      <div id="pax-list"></div>
+      <button class="addbtn" onclick="addPax()"><i class="ti ti-plus" style="font-size:14px"></i>Agregar pasajero frecuente</button>
+      <div class="sh" style="margin-top:18px"><i class="ti ti-file-text"></i>Documentación de tripulación</div>
+      <div class="fr">
+        <div class="f"><label>Licencias verificadas</label>
+          <select id="licencias"><option>Sí — verificadas</option><option>Pendiente</option><option>No aplica</option></select>
+        </div>
+        <div class="f"><label>Vencimiento de verificación</label><input type="text" id="venc_licencias" placeholder="MM/AAAA"></div>
+      </div>
+    </div>
+
+    <!-- HISTORIAL -->
+    <div class="panel" id="tab-historial">
+      <div class="sh"><i class="ti ti-history"></i>Visitas recientes</div>
+      <div id="visits"></div>
+      <button class="addbtn" style="margin-top:8px" onclick="addVisit()"><i class="ti ti-plus" style="font-size:14px"></i>Registrar nueva visita</button>
+      <div class="sh" style="margin-top:18px"><i class="ti ti-chart-bar"></i>Resumen</div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-num" id="stat-visitas">0</div><div class="stat-label">Visitas totales</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-desde">—</div><div class="stat-label">Cliente desde</div></div>
+        <div class="stat-card"><div class="stat-num gold" id="stat-nivel">VIP</div><div class="stat-label">Nivel de servicio</div></div>
+      </div>
+    </div>
+
+    <!-- FACTURACIÓN -->
+    <div class="panel" id="tab-facturacion">
+      <div class="sh"><i class="ti ti-credit-card"></i>Métodos de pago</div>
+      <div class="fr">
+        <div class="f"><label>Método preferido</label>
+          <select id="metodo_pago"><option>Transferencia bancaria</option><option>Tarjeta de crédito corporativa</option><option>Efectivo USD</option><option>Efectivo MXN</option><option>Cheque</option></select>
+        </div>
+        <div class="f"><label>Moneda preferida</label>
+          <select id="moneda"><option>MXN — Peso mexicano</option><option>USD — Dólar americano</option></select>
+        </div>
+      </div>
+      <div class="sh"><i class="ti ti-shield"></i>Crédito y condiciones</div>
+      <div class="fr fr3">
+        <div class="f"><label>Línea de crédito</label>
+          <select id="credito"><option>Sí — aprobada</option><option>No</option><option>En evaluación</option></select>
+        </div>
+        <div class="f"><label>Límite de crédito (USD)</label><input type="text" id="limite" placeholder="0.00"></div>
+        <div class="f"><label>Días de pago</label>
+          <select id="dias_pago"><option>Contado</option><option>15 días</option><option>30 días</option><option>60 días</option></select>
+        </div>
+      </div>
+      <div class="fr fr1">
+        <div class="f"><label>Notas de facturación</label><textarea id="notas_fact" placeholder="Instrucciones especiales de facturación, contacto de cuentas por pagar…"></textarea></div>
+      </div>
+    </div>
+
+  </div><!-- /card -->
+
+  <!-- SAVE BAR -->
+  <div class="save-bar">
+    <div class="save-status"><span class="sdot"></span>Conectado a Google Sheets</div>
+    <div class="save-actions">
+      <button class="btn-clear" onclick="clearForm()">Nuevo perfil</button>
+      <button class="btn-save" id="btnGuardar" onclick="saveProfile()">
+        <i class="ti ti-device-floppy"></i>Guardar perfil
+      </button>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- MODAL VER CLIENTES -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Clientes registrados</div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-search">
+      <input type="text" id="searchInput" placeholder="Buscar por nombre, empresa o matrícula…" oninput="filterClients()">
+    </div>
+    <div class="modal-body" id="clientList">
+      <div style="padding:30px;text-align:center;color:var(--gray4);font-size:13px">Cargando clientes…</div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><i class="ti ti-check"></i><span id="toastMsg">Guardado</span></div>
+
+<script>
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycby01o6wa612GdBkKiQzZQRvuOJ4Ar8wvdUfzO-pDio9liGRCn0rrw5iFhtWzMGYu-kt/exec';
+
+// ── Estado local ──
+let crew = [];
+let pax = [];
+let visits = [];
+let rating = 0;
+let allClients = [];
+
+// ── Reloj ──
+setInterval(() => {
+  document.getElementById('clock').textContent =
+    new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+}, 1000);
+document.getElementById('clock').textContent =
+  new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+
+// ── Pestañas ──
+function showTab(name, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── Tags y preferencias ──
+function toggleTag(el) { el.classList.toggle('selected'); }
+function togglePref(el) { el.classList.toggle('on'); }
+
+// ── Estrellas ──
+function setRating(n) {
+  rating = n;
+  const labels = ['', 'Muy malo', 'Regular', 'Bueno', 'Muy bueno', 'Excelente'];
+  document.querySelectorAll('.star').forEach((s, i) => s.classList.toggle('lit', i < n));
+  document.getElementById('rating-label').textContent = labels[n];
+}
+
+// ── Tripulación ──
+function addCrew() {
+  const name = prompt('Nombre del miembro de tripulación:'); if (!name) return;
+  const role = prompt('Rol (Piloto, Copiloto, Sobrecargo…):') || 'Tripulación';
+  crew.push({ name, role });
+  renderCrew();
+}
+function renderCrew() {
+  const el = document.getElementById('crew-list');
+  el.innerHTML = crew.map((c, i) => `
+    <div class="cc">
+      <div class="av">${c.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2)}</div>
+      <div style="flex:1"><div class="cn">${c.name}</div><div class="cr">${c.role}</div></div>
+      <span class="badge">${c.role.split(' ')[0]}</span>
+      <span onclick="crew.splice(${i},1);renderCrew()" style="cursor:pointer;color:var(--gray3);margin-left:8px;font-size:18px">×</span>
+    </div>`).join('');
+}
+
+// ── Pasajeros ──
+function addPax() {
+  const name = prompt('Nombre del pasajero frecuente:'); if (!name) return;
+  const role = prompt('Relación (Familiar, Ejecutivo, Asesor…):') || 'Pasajero';
+  pax.push({ name, role });
+  renderPax();
+}
+function renderPax() {
+  const el = document.getElementById('pax-list');
+  el.innerHTML = pax.map((p, i) => `
+    <div class="cc">
+      <div class="av" style="background:#1a3a6b">${p.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2)}</div>
+      <div style="flex:1"><div class="cn">${p.name}</div><div class="cr">${p.role}</div></div>
+      <span class="badge">Frecuente</span>
+      <span onclick="pax.splice(${i},1);renderPax()" style="cursor:pointer;color:var(--gray3);margin-left:8px;font-size:18px">×</span>
+    </div>`).join('');
+}
+
+// ── Visitas ──
+function addVisit() {
+  const detail = prompt('Detalle de la visita (ej. Llegada GDL · XA-XXX · G650):'); if (!detail) return;
+  const today = new Date().toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' });
+  visits.unshift({ detail, date: today });
+  renderVisits();
+  document.getElementById('stat-visitas').textContent = visits.length;
+}
+function renderVisits() {
+  const el = document.getElementById('visits');
+  if (!visits.length) { el.innerHTML = '<div style="padding:16px 0;color:var(--gray4);font-size:13px">Sin visitas registradas aún.</div>'; return; }
+  el.innerHTML = visits.map(v => `
+    <div class="vi">
+      <div class="vdot"></div>
+      <div style="flex:1"><div class="vdet">${v.detail}</div><div class="vdate">${v.date}</div></div>
+      <span class="badge">Visita</span>
+    </div>`).join('');
+}
+renderVisits();
+
+// ── Limpiar formulario ──
+function clearForm() {
+  if (!confirm('¿Limpiar el formulario para un nuevo perfil?')) return;
+  document.querySelectorAll('input, textarea').forEach(el => el.value = '');
+  document.querySelectorAll('select').forEach(el => el.selectedIndex = 0);
+  document.querySelectorAll('.tag.selected, .pt.on').forEach(el => el.classList.remove('selected', 'on'));
+  document.querySelectorAll('.star.lit').forEach(s => s.classList.remove('lit'));
+  document.getElementById('rating-label').textContent = 'Sin calificación';
+  rating = 0; crew = []; pax = []; visits = [];
+  renderCrew(); renderPax(); renderVisits();
+  document.getElementById('stat-visitas').textContent = '0';
+  document.getElementById('stat-desde').textContent = '—';
+}
+
+// ── Guardar en Google Sheets ──
+async function saveProfile() {
+  const nombre = document.getElementById('nombre').value.trim();
+  if (!nombre) { showToast('⚠ Ingresa el nombre del cliente', true); return; }
+
+  const catering = [...document.querySelectorAll('#catering-tags .tag.selected')].map(t => t.textContent).join(', ');
+  const servicios = [...document.querySelectorAll('#servicios-grid .pt.on')].map(t => t.textContent.trim()).join(', ');
+
+  const data = {
+    ID: Date.now(),
+    Fecha: new Date().toLocaleDateString('es-MX'),
+    Nombre: nombre,
+    Apellidos: document.getElementById('apellidos').value,
+    Empresa: document.getElementById('empresa').value,
+    Cargo: document.getElementById('cargo').value,
+    Nacionalidad: document.getElementById('nacionalidad').value,
+    Telefono: document.getElementById('telefono').value,
+    Correo: document.getElementById('correo').value,
+    Asistente: document.getElementById('asistente').value,
+    Tel_Contacto_Alterno: document.getElementById('tel_alterno').value,
+    Estatus: document.getElementById('estatus').value,
+    Notas_Internas: document.getElementById('notas_internas').value,
+    Matricula: document.getElementById('matricula').value,
+    Aeronave: document.getElementById('aeronave').value,
+    Operador: document.getElementById('operador').value,
+    Combustible: document.getElementById('combustible').value,
+    Proveedor_Combustible: document.getElementById('proveedor_comb').value,
+    Catering: catering,
+    Notas_Catering: document.getElementById('notas_catering').value,
+    Vehiculo: document.getElementById('vehiculo').value,
+    Proveedor_Transporte: document.getElementById('proveedor_transp').value,
+    Idioma: document.getElementById('idioma').value,
+    Tratamiento: document.getElementById('tratamiento').value,
+    Canal_Contacto: document.getElementById('canal').value,
+    Servicios_Adicionales: servicios,
+    Necesidades_Especiales: document.getElementById('necesidades').value,
+    Valoracion: rating + ' / 5',
+    Tripulacion: crew.map(c => `${c.name} (${c.role})`).join(' | '),
+    Pasajeros_Frecuentes: pax.map(p => `${p.name} (${p.role})`).join(' | '),
+    Licencias: document.getElementById('licencias').value,
+    Venc_Licencias: document.getElementById('venc_licencias').value,
+    Visitas: visits.map(v => `${v.date}: ${v.detail}`).join(' | '),
+    Total_Visitas: visits.length,
+    Metodo_Pago: document.getElementById('metodo_pago').value,
+    Moneda: document.getElementById('moneda').value,
+    Linea_Credito: document.getElementById('credito').value,
+    Limite_Credito: document.getElementById('limite').value,
+    Dias_Pago: document.getElementById('dias_pago').value,
+    Notas_Facturacion: document.getElementById('notas_fact').value,
+  };
+
+  const btn = document.getElementById('btnGuardar');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="ti ti-loader"></i> Guardando…';
+  setLoadingBar(60);
+
+  try {
+    await fetch(SHEET_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    setLoadingBar(100);
+    setTimeout(() => setLoadingBar(0), 600);
+    showToast('Perfil guardado en Google Sheets');
+    document.getElementById('stat-desde').textContent = new Date().getFullYear();
+    document.getElementById('stat-nivel').textContent = data.Estatus;
+  } catch (e) {
+    showToast('Error al guardar. Revisa tu conexión.', true);
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '<i class="ti ti-device-floppy"></i>Guardar perfil';
+}
+
+// ── Modal Ver Clientes ──
+function openModal() {
+  document.getElementById('modal').classList.add('open');
+  loadClients();
+}
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+function loadClients() {
+  document.getElementById('clientList').innerHTML = '<div style="padding:30px;text-align:center;color:var(--gray4);font-size:13px">Cargando clientes…</div>';
+
+  // Eliminar script JSONP anterior si existe
+  const old = document.getElementById('jsonp-script');
+  if (old) old.remove();
+
+  // Callback global para JSONP
+  window.fboJsonpCallback = function(data) {
+    allClients = data;
+    renderClients(allClients);
+    document.getElementById('jsonp-script').remove();
+  };
+
+  // Timeout por si falla
+  const timer = setTimeout(() => {
+    document.getElementById('clientList').innerHTML =
+      '<div style="padding:30px;text-align:center;color:var(--gray4);font-size:13px">⚠ No se pudo cargar. Verifica tu conexión e intenta de nuevo.</div>';
+  }, 8000);
+
+  window.fboJsonpCallback = function(data) {
+    clearTimeout(timer);
+    allClients = data;
+    renderClients(allClients);
+  };
+
+  const script = document.createElement('script');
+  script.id = 'jsonp-script';
+  script.src = SHEET_URL + '?callback=fboJsonpCallback&t=' + Date.now();
+  script.onerror = function() {
+    clearTimeout(timer);
+    document.getElementById('clientList').innerHTML =
+      '<div style="padding:30px;text-align:center;color:var(--gray4);font-size:13px">⚠ No se pudo cargar. Verifica tu conexión.</div>';
+  };
+  document.body.appendChild(script);
+}
+
+function renderClients(list) {
+  if (!list.length) {
+    document.getElementById('clientList').innerHTML = '<div style="padding:30px;text-align:center;color:var(--gray4);font-size:13px">No hay clientes registrados aún.</div>';
+    return;
+  }
+  document.getElementById('clientList').innerHTML = list.map((c, i) => {
+    const ini = ((c.Nombre||'') + ' ' + (c.Apellidos||'')).trim().split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2) || '??';
+    return `<div class="client-row" onclick="loadClient(${i})">
+      <div class="client-av">${ini}</div>
+      <div class="client-info">
+        <div class="client-name">${c.Nombre || ''} ${c.Apellidos || ''}</div>
+        <div class="client-sub">${c.Empresa || ''} · ${c.Matricula || 'Sin matrícula'}</div>
+      </div>
+      <span class="client-badge">${c.Estatus || 'VIP'}</span>
+    </div>`;
+  }).join('');
+}
+
+function filterClients() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const filtered = allClients.filter(c =>
+    (c.Nombre||'').toLowerCase().includes(q) ||
+    (c.Apellidos||'').toLowerCase().includes(q) ||
+    (c.Empresa||'').toLowerCase().includes(q) ||
+    (c.Matricula||'').toLowerCase().includes(q)
+  );
+  renderClients(filtered);
+}
+
+function loadClient(i) {
+  const c = allClients[i];
+  document.getElementById('nombre').value = c.Nombre || '';
+  document.getElementById('apellidos').value = c.Apellidos || '';
+  document.getElementById('empresa').value = c.Empresa || '';
+  document.getElementById('cargo').value = c.Cargo || '';
+  document.getElementById('nacionalidad').value = c.Nacionalidad || '';
+  document.getElementById('telefono').value = c.Telefono || '';
+  document.getElementById('correo').value = c.Correo || '';
+  document.getElementById('asistente').value = c.Asistente || '';
+  document.getElementById('tel_alterno').value = c.Tel_Contacto_Alterno || '';
+  document.getElementById('notas_internas').value = c.Notas_Internas || '';
+  document.getElementById('matricula').value = c.Matricula || '';
+  document.getElementById('aeronave').value = c.Aeronave || '';
+  document.getElementById('operador').value = c.Operador || '';
+  document.getElementById('notas_catering').value = c.Notas_Catering || '';
+  document.getElementById('proveedor_transp').value = c.Proveedor_Transporte || '';
+  document.getElementById('necesidades').value = c.Necesidades_Especiales || '';
+  document.getElementById('venc_licencias').value = c.Venc_Licencias || '';
+  document.getElementById('limite').value = c.Limite_Credito || '';
+  document.getElementById('notas_fact').value = c.Notas_Facturacion || '';
+  document.getElementById('stat-visitas').textContent = c.Total_Visitas || '0';
+  document.getElementById('stat-desde').textContent = c.Fecha ? c.Fecha.split('/')[2] : '—';
+  document.getElementById('stat-nivel').textContent = c.Estatus || 'VIP';
+  closeModal();
+  showToast('Perfil de ' + (c.Nombre || 'cliente') + ' cargado');
+  showTab('datos', document.querySelector('.tab'));
+  document.querySelector('.tab').classList.add('active');
+}
+
+// ── Toast ──
+function showToast(msg, err = false) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.style.background = err ? '#8b1a1a' : 'var(--navy)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── Loading bar ──
+function setLoadingBar(pct) {
+  document.getElementById('loadingBar').style.width = pct + '%';
+}
+</script>
+</body>
+</html>
